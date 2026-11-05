@@ -40,6 +40,10 @@ class Settings(BaseSettings):
     )
 
 
+    # HTTP-based Email APIs (Works on Render Free Tier where standard SMTP ports 25, 465, 587 are blocked)
+    resend_api_key: str = Field(default="", validation_alias=AliasChoices("RESEND_API_KEY", "resend_api_key"))
+    brevo_api_key: str = Field(default="", validation_alias=AliasChoices("BREVO_API_KEY", "brevo_api_key"))
+
     # Config dict: look for .env file in backend/ directory, fallback to system env vars
     model_config = SettingsConfigDict(
         env_file=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"),
@@ -50,11 +54,11 @@ class Settings(BaseSettings):
 
     @property
     def is_smtp_configured(self) -> bool:
-        return bool(self.smtp_host and self.smtp_user and self.smtp_password)
+        return bool(self.resend_api_key or self.brevo_api_key or (self.smtp_host and self.smtp_user and self.smtp_password))
 
     @property
     def sender_email(self) -> str:
-        return (self.from_email.strip() or self.smtp_user.strip() or "newsletter@santheriblog.com")
+        return (self.from_email.strip() or self.smtp_user.strip() or "onboarding@resend.dev")
 
 @lru_cache()
 def get_settings() -> Settings:

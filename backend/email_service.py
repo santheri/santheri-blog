@@ -1,5 +1,8 @@
 import os
 import re
+import json
+import urllib.request
+import urllib.error
 import smtplib
 import logging
 from email.mime.text import MIMEText
@@ -23,8 +26,89 @@ def get_email_config() -> Dict[str, Any]:
         "from_email": cfg.sender_email,
         "from_name": cfg.from_name,
         "base_url": cfg.blog_base_url.rstrip("/"),
+        "resend_api_key": cfg.resend_api_key.strip(),
+        "brevo_api_key": cfg.brevo_api_key.strip(),
         "configured": cfg.is_smtp_configured
     }
+
+def send_via_resend(api_key: str, to_email: str, subject: str, html_body: str, text_body: Optional[str], config: Dict[str, Any]) -> Dict[str, Any]:
+    """Sends email via Resend HTTPS API (Port 443) - Bypasses Render.com free tier SMTP port block."""
+    try:
+        from_header = f"{config['from_name']} <{config['from_email']}>"
+        if "@gmail.com" in config["from_email"].lower():
+            # If using personal gmail on Resend without custom domain, use default onboarding sender
+            from_header = f"{config['from_name']} <onboarding@resend.dev>"
+
+        payload = {
+            "from": from_header,
+            "to": [to_email],
+            "subject": subject,
+            "html": html_body,
+        }
+        if text_body:
+            payload["text"] = text_body
+
+        data = json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=data,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "User-Agent": "SantheriBlog-Mailer/1.0"
+            },
+            method="POST"
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            resp_body = resp.read().decode("utf-8")
+            print(f"[RESEND EMAIL] Successfully delivered to {to_email}: {resp_body}", flush=True)
+            return {"success": True, "mode": "resend", "message": f"Delivered via Resend to {to_email}"}
+    except urllib.error.HTTPError as e:
+        err_content = e.read().decode("utf-8")
+        error_msg = f"Resend API error ({e.code}): {err_content}"
+        print(f"[RESEND ERROR] {error_msg}", flush=True)
+        return {"success": False, "mode": "resend", "error": error_msg}
+    except Exception as e:
+        error_msg = f"Resend delivery failed: {str(e)}"
+        print(f"[RESEND ERROR] {error_msg}", flush=True)
+        return {"success": False, "mode": "resend", "error": error_msg}
+
+def send_via_brevo(api_key: str, to_email: str, subject: str, html_body: str, text_body: Optional[str], config: Dict[str, Any]) -> Dict[str, Any]:
+    """Sends email via Brevo HTTPS API (Port 443) - Bypasses Render.com free tier SMTP port block."""
+    try:
+        payload = {
+            "sender": {"name": config["from_name"], "email": config["from_email"]},
+            "to": [{"email": to_email}],
+            "subject": subject,
+            "htmlContent": html_body
+        }
+        if text_body:
+            payload["textContent"] = text_body
+
+        data = json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.brevo.com/v3/smtp/email",
+            data=data,
+            headers={
+                "api-key": api_key,
+                "Content-Type": "application/json",
+                "User-Agent": "SantheriBlog-Mailer/1.0"
+            },
+            method="POST"
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            resp_body = resp.read().decode("utf-8")
+            print(f"[BREVO EMAIL] Successfully delivered to {to_email}: {resp_body}", flush=True)
+            return {"success": True, "mode": "brevo", "message": f"Delivered via Brevo to {to_email}"}
+    except urllib.error.HTTPError as e:
+        err_content = e.read().decode("utf-8")
+        error_msg = f"Brevo API error ({e.code}): {err_content}"
+        print(f"[BREVO ERROR] {error_msg}", flush=True)
+        return {"success": False, "mode": "brevo", "error": error_msg}
+    except Exception as e:
+        error_msg = f"Brevo delivery failed: {str(e)}"
+        print(f"[BREVO ERROR] {error_msg}", flush=True)
+        return {"success": False, "mode": "brevo", "error": error_msg}
 
 def send_email(
     to_email: str,
@@ -34,9 +118,9 @@ def send_email(
     inline_images: Optional[Dict[str, str]] = None
 ) -> Dict[str, Any]:
     """
-    Sends an email using standard SMTP with proper RFC headers.
-    Supports inline CID images via multipart/related.
-    If SMTP credentials are not configured, gracefully logs the email so local development is seamless.
+    Sends an email using standard SMTP or HTTPS API (Resend/Brevo).
+    Supports inline CID images via multipart/related for SMTP.
+    If credentials are not configured, gracefully logs the email so local development is seamless.
     """
     config = get_email_config()
 
@@ -48,13 +132,20 @@ def send_email(
         print(f"Subject: {subject}", flush=True)
         preview = (text_body or html_body)[:150].replace("\n", " ")
         print(f"Snippet: {preview}...", flush=True)
-        print(f"(Configure SMTP_HOST, SMTP_USER, SMTP_PASSWORD in backend/.env for real delivery)", flush=True)
+        print(f"(Configure RESEND_API_KEY, BREVO_API_KEY, or SMTP credentials for real delivery)", flush=True)
         print(f"{'=' * 60}\n", flush=True)
         return {
             "success": True,
             "mode": "simulation",
-            "message": "Email logged to console (SMTP not configured in .env)"
+            "message": "Email logged to console (No email provider configured in .env)"
         }
+
+    # Dispatch via HTTPS APIs if configured (bypasses Render's port 587 block)
+    if config["resend_api_key"]:
+        return send_via_resend(config["resend_api_key"], to_email, subject, html_body, text_body, config)
+
+    if config["brevo_api_key"]:
+        return send_via_brevo(config["brevo_api_key"], to_email, subject, html_body, text_body, config)
 
     try:
         domain = config["from_email"].split("@")[-1] if "@" in config["from_email"] else "gmail.com"
