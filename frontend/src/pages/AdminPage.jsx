@@ -67,35 +67,35 @@ const FONT_STYLES = [
     id: 'serif',
     name: 'Literary Serif',
     preview: 'The quiet beauty of the backwaters.',
-    sub: 'Newsreader / Georgia · Warm & Editorial',
+    sub: 'Fraunces · Warm, rhythmic & editorial serif',
     cssClass: 'font-serif'
   },
   {
     id: 'sans',
     name: 'Modern Sans',
     preview: 'Understanding language model tokens.',
-    sub: 'Inter · Clean, crisp & contemporary',
+    sub: 'Hanken Grotesk · Clean, crisp & contemporary sans',
     cssClass: 'font-sans'
   },
   {
     id: 'editorial',
     name: 'Editorial Display',
     preview: 'The Art of Slowing Down.',
-    sub: 'Playfair Display · Refined, high contrast',
+    sub: 'Fraunces Display · Refined high-contrast serif',
     cssClass: 'font-editorial'
   },
   {
     id: 'mono',
     name: 'Tech Mono',
     preview: 'def analyze_tokens(prompt):',
-    sub: 'JetBrains Mono · Technical & developer',
+    sub: 'JetBrains Mono · Technical & developer monospace',
     cssClass: 'font-mono'
   },
   {
     id: 'minimal',
     name: 'Poetic Minimal',
     preview: 'Solitude and the creative spark.',
-    sub: 'Cormorant Garamond · Timeless literature',
+    sub: 'Fraunces Minimal · Timeless literary typesetting',
     cssClass: 'font-minimal'
   }
 ];
