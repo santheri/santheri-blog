@@ -54,11 +54,11 @@ def verify_admin(
     Validates either the direct admin password or a signed session token.
     """
     token = None
-    if credentials and credentials.credentials:
-        token = credentials.credentials.strip()
-    elif x_admin_key:
+    if credentials and getattr(credentials, "credentials", None):
+        token = str(credentials.credentials).strip()
+    elif x_admin_key and isinstance(x_admin_key, str):
         token = x_admin_key.strip()
-    elif x_admin_password:
+    elif x_admin_password and isinstance(x_admin_password, str):
         token = x_admin_password.strip()
 
     if not token:
@@ -86,10 +86,11 @@ def verify_admin(
 
 def is_admin_authenticated(
     credentials: Optional[HTTPAuthorizationCredentials] = Security(security),
-    x_admin_key: Optional[str] = Header(None, alias="X-Admin-Key")
+    x_admin_key: Optional[str] = Header(None, alias="X-Admin-Key"),
+    x_admin_password: Optional[str] = Header(None, alias="X-Admin-Password")
 ) -> bool:
     """Optional check that returns True/False without raising an HTTP 401 exception."""
     try:
-        return verify_admin(credentials=credentials, x_admin_key=x_admin_key)
-    except HTTPException:
+        return verify_admin(credentials=credentials, x_admin_key=x_admin_key, x_admin_password=x_admin_password)
+    except Exception:
         return False

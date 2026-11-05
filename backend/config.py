@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     smtp_password: str = Field(default="", validation_alias=AliasChoices("SMTP_PASSWORD", "smtp_password"))
     from_email: str = Field(default="", validation_alias=AliasChoices("FROM_EMAIL", "from_email"))
     from_name: str = Field(default="Santheri", validation_alias=AliasChoices("FROM_NAME", "from_name"))
+    reply_to_email: str = Field(default="", validation_alias=AliasChoices("REPLY_TO_EMAIL", "reply_to_email"))
     blog_base_url: str = Field(default="http://localhost:5173", validation_alias=AliasChoices("BLOG_BASE_URL", "blog_base_url"))
 
     # Server & Cloud Deployment Settings

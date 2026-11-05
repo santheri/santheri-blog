@@ -18,12 +18,14 @@ logger.setLevel(logging.INFO)
 
 def get_email_config() -> Dict[str, Any]:
     cfg = get_settings()
+    reply_to = cfg.reply_to_email.strip() or cfg.smtp_user.strip() or cfg.sender_email
     return {
         "host": cfg.smtp_host,
         "port": cfg.smtp_port,
         "user": cfg.smtp_user,
         "password": cfg.smtp_password,
         "from_email": cfg.sender_email,
+        "reply_to": reply_to,
         "from_name": cfg.from_name,
         "base_url": cfg.blog_base_url.rstrip("/"),
         "resend_api_key": cfg.resend_api_key.strip(),
@@ -44,7 +46,7 @@ def send_via_resend(api_key: str, to_email: str, subject: str, html_body: str, t
             "to": [to_email],
             "subject": subject,
             "html": html_body,
-            "reply_to": config["from_email"] if config["from_email"] else "bhatsantheri@gmail.com",
+            "reply_to": config["reply_to"],
         }
         if text_body:
             payload["text"] = text_body
@@ -82,7 +84,7 @@ def send_via_brevo(api_key: str, to_email: str, subject: str, html_body: str, te
             "to": [{"email": to_email}],
             "subject": subject,
             "htmlContent": html_body,
-            "replyTo": {"email": config["from_email"], "name": config["from_name"]}
+            "replyTo": {"email": config["reply_to"], "name": config["from_name"]}
         }
         if text_body:
             payload["textContent"] = text_body
