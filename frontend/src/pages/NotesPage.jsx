@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Search, Copy, Check, X, Maximize2 } from 'lucide-react';
 import { fetchNotes } from '../api';
 
 const DEFAULT_NOTES = [
@@ -100,89 +99,97 @@ export default function NotesPage() {
     );
   });
 
+  const spineColors = ['var(--leaf)', 'var(--clay)', 'var(--moss)', 'var(--sand-deep)'];
+
   return (
-    <div className="content-wrap" id="notes-page-container" style={{ paddingBottom: '120px' }}>
-      <div style={{ paddingTop: '28px' }}>
-        <Link to="/" className="back-link" id="link-back-home">
-          <ArrowLeft size={16} /> Back home
-        </Link>
+    <main className="wrap" id="notes-page-container" style={{ paddingBottom: '90px' }}>
+      {/* Editorial Page Header */}
+      <div className="ph" style={{ paddingTop: '28px' }}>
+        <svg className="contours" viewBox="0 0 760 760" aria-hidden="true">
+          <path d="M380 60c140 0 260 90 290 210s-30 250-150 330-290 80-380-10S10 380 90 250 240 60 380 60z" />
+          <path d="M380 110c120 0 220 76 250 180s-24 220-128 288-250 66-326-14S58 380 126 270 260 110 380 110z" />
+          <path d="M380 160c100 0 184 62 210 150s-20 190-106 246-208 52-272-18S106 380 162 292 280 160 380 160z" />
+          <path d="M380 210c82 0 148 50 170 120s-16 156-86 202-166 38-218-22S154 380 200 312 300 210 380 210z" />
+          <path d="M380 262c62 0 112 38 128 90s-12 120-66 156-124 22-160-26 0-112 36-150 24-70 62-70z" />
+        </svg>
+
+        <div style={{ marginBottom: '30px' }}>
+          <Link className="back" to="/" id="link-back-home">
+            <b>←</b> Back home
+          </Link>
+        </div>
+
+        <div className="nh">
+          <div className="nbicon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
+              <path d="M6 6h10M6 10h10M6 14h6" />
+            </svg>
+          </div>
+          <div>
+            <div className="eyebrow">Field notes & observations</div>
+            <h1 className="serif">
+              Small thoughts & field notes<span className="sq"></span>
+            </h1>
+          </div>
+        </div>
       </div>
 
-      <section className="hero-section" style={{ padding: '24px 0 32px', maxWidth: '850px' }}>
-        <p className="eyebrow">THE NOTEBOOK · FIELD NOTES & OBSERVATIONS</p>
-        <h1 className="page-hero-title" style={{ margin: '12px 0 0' }}>
-          Small thoughts & field notes.
-        </h1>
-        <p style={{ fontSize: '18px', color: '#55534e', marginTop: '14px', lineHeight: '1.6' }}>
-          Unpolished ideas, lessons learned mid-build, and quick observations on software, AI, and deliberate living.
-        </p>
-
-        {/* Search & Filter Toolbar for scalable reading */}
-        <div style={{ marginTop: '28px', display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            background: 'var(--bg-surface)',
-            border: '1px solid var(--border-light)',
-            borderRadius: '999px',
-            padding: '8px 16px',
-            width: '100%',
-            maxWidth: '380px'
-          }}>
-            <Search size={15} style={{ color: '#77736b' }} />
-            <input
-              type="text"
-              placeholder="Search through notes..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{
-                border: 'none',
-                background: 'transparent',
-                outline: 'none',
-                fontSize: '16px',
-                width: '100%',
-                color: 'var(--text-main)'
-              }}
-              aria-label="Filter field notes"
-            />
-          </div>
-
-          <span style={{ fontSize: '13px', color: '#77736b', fontWeight: '500' }}>
-            {filteredNotes.length} {filteredNotes.length === 1 ? 'entry' : 'entries'}
-          </span>
+      {/* Tools: Search bar and count */}
+      <div className="tools">
+        <div className="sbox">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            type="text"
+            placeholder="Search through notes…"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            style={{
+              border: 'none',
+              background: 'transparent',
+              outline: 'none',
+              width: '100%',
+              fontSize: '16px',
+              fontFamily: 'inherit',
+              color: 'var(--ink)'
+            }}
+            aria-label="Search through field notes"
+          />
         </div>
-      </section>
+        <div className="count">
+          Showing <b>{filteredNotes.length}</b> {filteredNotes.length === 1 ? 'thought' : 'thoughts'}
+        </div>
+      </div>
 
-      {/* Grid of Notes */}
-      <section className="feed-section" style={{ paddingTop: '10px' }}>
+      {/* Notes Grid */}
+      <section style={{ marginTop: '30px' }}>
         {loading ? (
-          <div style={{ padding: '40px 0', color: '#77736b' }}>Loading field notes...</div>
+          <div style={{ padding: '60px 0', textAlign: 'center', color: 'var(--ink-soft)' }}>
+            Loading field notes...
+          </div>
         ) : filteredNotes.length === 0 ? (
-          <div style={{ padding: '40px 0', color: '#77736b', fontFamily: 'var(--font-serif)', fontSize: '19px' }}>
+          <div style={{ padding: '60px 0', textAlign: 'center', color: 'var(--ink-soft)', fontFamily: 'var(--font-serif)', fontSize: '20px' }}>
             No notes found matching "{searchQuery}".
           </div>
         ) : (
-          <div className="notes-feed-grid">
-            {filteredNotes.map((note) => (
+          <div className="notes-grid">
+            {filteredNotes.map((note, idx) => (
               <article
                 key={note.id}
+                className="ncard"
                 onClick={() => setSelectedNote(note)}
-                style={{
-                  background: 'var(--bg-surface)',
-                  padding: '26px 24px',
-                  borderRadius: '8px',
-                  border: '1px solid var(--border-light)',
-                  borderLeft: '4px solid var(--text-main)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  boxShadow: '0 2px 10px rgba(0,0,0,0.02)',
-                  transition: 'transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease',
-                  cursor: 'pointer'
-                }}
-                className="notebook-card note-card-interactive note-grid-item"
-                id={`note-card-${note.id}`}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
@@ -191,74 +198,52 @@ export default function NotesPage() {
                     setSelectedNote(note);
                   }
                 }}
+                id={`note-card-${note.id}`}
                 title="Click to open note in popup window"
               >
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-                    <span style={{ fontSize: '11px', fontWeight: '700', letterSpacing: '0.12em', color: '#77736b', textTransform: 'uppercase' }}>
-                      {formatDate(note.created_at || note.date)} · FIELD NOTE
-                    </span>
-                    <button
-                      type="button"
-                      onClick={(e) => handleCopyNote(note, e)}
-                      style={{
-                        background: copiedId === note.id ? '#ecfdf5' : 'transparent',
-                        border: copiedId === note.id ? '1px solid #a7f3d0' : '1px solid transparent',
-                        color: copiedId === note.id ? '#059669' : '#77736b',
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        fontSize: '11px',
-                        fontWeight: '500',
-                        padding: '3px 8px',
-                        borderRadius: '4px',
-                        transition: 'all 0.15s ease'
-                      }}
-                      title="Copy quote"
-                      aria-label="Copy note to clipboard"
-                    >
-                      {copiedId === note.id ? (
-                        <>
-                          <Check size={12} /> <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy size={12} /> <span>Copy</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '22px', fontWeight: '500', lineHeight: '1.3', marginBottom: '12px', color: 'var(--text-main)' }}>
-                    {note.title}
-                  </h2>
-
-                  <p style={{
-                    fontFamily: 'var(--font-serif)',
-                    fontSize: '17px',
-                    lineHeight: '1.65',
-                    color: '#44423d',
-                    display: '-webkit-box',
-                    WebkitLineClamp: 4,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden'
-                  }}>
-                    {note.thought}
-                  </p>
-                </div>
-
-                <div style={{ marginTop: '20px', paddingTop: '12px', borderTop: '1px solid rgba(0,0,0,0.04)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '12px', color: '#2563eb', display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: '500' }}>
-                    <Maximize2 size={12} /> Open note
+                <div className="sp" style={{ background: spineColors[idx % spineColors.length] }}></div>
+                <div className="top">
+                  <span>{formatDate(note.created_at || note.date)} · FIELD NOTE</span>
+                  <span
+                    className="cp"
+                    onClick={(e) => handleCopyNote(note, e)}
+                    role="button"
+                    tabIndex={0}
+                  >
+                    {copiedId === note.id ? 'Copied ✓' : 'Copy quote'}
                   </span>
-                  <BookOpen size={13} style={{ color: '#99948c' }} />
                 </div>
+                <h3>{note.title}</h3>
+                <p>{note.thought}</p>
+                <span className="rd">
+                  Open note
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M7 17 17 7M8 7h9v9" />
+                  </svg>
+                </span>
               </article>
             ))}
           </div>
         )}
       </section>
+
+      {/* Tilted Reminder Sticky Note */}
+      <div className="reminder">
+        <div className="eyebrow" style={{ color: 'var(--leaf)' }}>A gentle reminder</div>
+        <h4>Write it down while it is fresh.</h4>
+        <p>
+          The half-baked ideas forgotten by tomorrow are often the ones that held the most honest truth.
+        </p>
+      </div>
 
       {/* Note Reader Modal Popup Window */}
       {selectedNote && (
@@ -273,14 +258,24 @@ export default function NotesPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="note-modal-title"
+            style={{
+              background: 'var(--surface)',
+              border: '1px solid var(--line)',
+              borderRadius: '24px',
+              padding: '36px',
+              maxWidth: '620px',
+              width: '92%',
+              boxShadow: '0 24px 60px rgba(38, 54, 47, 0.16)',
+              position: 'relative'
+            }}
           >
             {/* Top Bar: Clean typography on left, isolated close button on right */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', marginBottom: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', marginBottom: '22px' }}>
               <div>
-                <span style={{ fontSize: '11px', fontWeight: '700', letterSpacing: '0.12em', color: '#77736b', textTransform: 'uppercase', display: 'block' }}>
+                <span className="eyebrow" style={{ color: 'var(--leaf)' }}>
                   {formatDate(selectedNote.created_at || selectedNote.date)} · FIELD NOTE
                 </span>
-                <span style={{ fontSize: '12px', color: '#88847c', fontStyle: 'italic', fontFamily: 'var(--font-serif)', display: 'inline-block', marginTop: '2px' }}>
+                <span style={{ fontSize: '13px', color: 'var(--ink-soft)', fontStyle: 'italic', fontFamily: 'var(--font-serif)', display: 'block', marginTop: '4px' }}>
                   Santheri Bhat's Notebook
                 </span>
               </div>
@@ -289,108 +284,88 @@ export default function NotesPage() {
                 type="button"
                 onClick={() => setSelectedNote(null)}
                 style={{
-                  background: 'var(--bg-subtle)',
+                  background: 'var(--sage)',
                   border: 'none',
-                  color: 'var(--text-main)',
+                  color: 'var(--ink)',
                   cursor: 'pointer',
-                  width: '34px',
-                  height: '34px',
+                  width: '36px',
+                  height: '36px',
                   borderRadius: '50%',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  flexShrink: 0,
+                  fontSize: '18px',
+                  lineHeight: '1',
                   transition: 'background 0.15s ease'
                 }}
                 aria-label="Close note popup"
-                id="btn-close-note-modal"
+                title="Close (ESC)"
               >
-                <X size={18} />
+                ✕
               </button>
             </div>
 
-            {/* Note Content */}
-            <h2 id="note-modal-title" style={{
-              fontFamily: 'var(--font-serif)',
-              fontSize: 'clamp(22px, 3.5vw, 30px)',
-              fontWeight: '500',
-              lineHeight: '1.3',
-              marginBottom: '20px',
-              color: 'var(--text-main)'
-            }}>
+            {/* Note Title */}
+            <h2
+              id="note-modal-title"
+              className="serif"
+              style={{
+                fontSize: '28px',
+                lineHeight: '1.25',
+                color: 'var(--ink)',
+                marginBottom: '20px'
+              }}
+            >
               {selectedNote.title}
             </h2>
 
-            <div style={{
-              fontFamily: 'var(--font-serif)',
-              fontSize: 'clamp(17px, 2.2vw, 20px)',
-              lineHeight: '1.75',
-              color: '#2d2b27',
-              whiteSpace: 'pre-wrap',
-              marginBottom: '32px',
-              paddingLeft: '18px',
-              borderLeft: '3px solid var(--text-main)'
-            }}>
-              {selectedNote.thought}
+            {/* Note Full Thought / Content */}
+            <div
+              style={{
+                background: 'var(--bg)',
+                padding: '24px',
+                borderRadius: '16px',
+                border: '1px solid var(--line)',
+                marginBottom: '28px'
+              }}
+            >
+              <p
+                style={{
+                  fontFamily: 'var(--font-serif)',
+                  fontSize: '18px',
+                  lineHeight: '1.75',
+                  color: 'var(--ink)',
+                  whiteSpace: 'pre-wrap',
+                  margin: 0
+                }}
+              >
+                "{selectedNote.thought}"
+              </p>
             </div>
 
-            {/* Footer Actions: Cohesive Copy Note and Close actions */}
-            <div style={{
-              paddingTop: '20px',
-              borderTop: '1px solid var(--border-light)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '12px'
-            }}>
+            {/* Footer with actions */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <button
                 type="button"
                 onClick={(e) => handleCopyNote(selectedNote, e)}
-                style={{
-                  background: copiedId === selectedNote.id ? '#ecfdf5' : 'var(--bg-subtle)',
-                  border: copiedId === selectedNote.id ? '1px solid #a7f3d0' : '1px solid var(--border-light)',
-                  color: copiedId === selectedNote.id ? '#059669' : 'var(--text-main)',
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  fontSize: '12px',
-                  padding: '7px 14px',
-                  borderRadius: '6px',
-                  fontWeight: '500',
-                  transition: 'all 0.15s ease'
-                }}
-                title="Copy quote"
+                className="chip c-s"
+                style={{ cursor: 'pointer', border: 'none', fontFamily: 'inherit' }}
               >
-                {copiedId === selectedNote.id ? (
-                  <>
-                    <Check size={14} /> <span>Copied to clipboard!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy size={14} /> <span>Copy note quote</span>
-                  </>
-                )}
+                {copiedId === selectedNote.id ? 'Copied to clipboard ✓' : 'Copy quote'}
               </button>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <span className="hide-on-mobile" style={{ fontSize: '12px', color: '#88847c' }}>
-                  Press <kbd style={{ background: 'var(--bg-subtle)', padding: '2px 5px', borderRadius: '3px', border: '1px solid var(--border-medium)', fontSize: '11px' }}>ESC</kbd>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSelectedNote(null)}
-                  className="btn-primary"
-                  style={{ padding: '7px 20px', fontSize: '13px' }}
-                >
-                  Close
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedNote(null)}
+                className="btn sm"
+                style={{ cursor: 'pointer' }}
+              >
+                Close note
+              </button>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </main>
   );
 }
