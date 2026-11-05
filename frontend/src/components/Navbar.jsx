@@ -66,11 +66,12 @@ export default function Navbar() {
 
         {/* Desktop Navigation Links */}
         <nav className="links" aria-label="Main" style={{ display: 'flex', alignItems: 'center' }}>
-          <div className="desktop-nav-items" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div className="desktop-nav-items" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <Link 
               to="/writing" 
               className={`l ${isWritingActive ? 'on' : ''}`}
               id="nav-writing-link"
+              style={{ padding: '8px 16px', borderRadius: '99px' }}
             >
               Writing
             </Link>
@@ -78,6 +79,7 @@ export default function Navbar() {
               to="/projects" 
               className={`l ${isProjectsActive ? 'on' : ''}`}
               id="nav-projects-link"
+              style={{ padding: '8px 16px', borderRadius: '99px' }}
             >
               Projects
             </Link>
@@ -85,6 +87,7 @@ export default function Navbar() {
               to="/notes" 
               className={`l ${isNotesActive ? 'on' : ''}`}
               id="nav-notes-link"
+              style={{ padding: '8px 16px', borderRadius: '99px' }}
             >
               Notes
             </Link>
@@ -92,6 +95,7 @@ export default function Navbar() {
               to="/about" 
               className={`l ${isAboutActive ? 'on' : ''}`}
               id="nav-about-link"
+              style={{ padding: '8px 16px', borderRadius: '99px' }}
             >
               About
             </Link>
@@ -100,7 +104,7 @@ export default function Navbar() {
               <Link 
                 to="/admin" 
                 className={`l ${isAdminActive ? 'on' : ''}`}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: 'var(--clay)' }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: 'var(--clay)', padding: '8px 16px', borderRadius: '99px' }}
                 id="nav-admin-link"
               >
                 <Lock size={12} /> Dashboard
@@ -109,7 +113,7 @@ export default function Navbar() {
           </div>
 
           {/* Search Pill Bar */}
-          <div className="search-pill-container" style={{ display: 'flex', alignItems: 'center' }}>
+          <div className="search-pill-container" style={{ display: 'flex', alignItems: 'center', marginLeft: '24px' }}>
             <div 
               style={{
                 display: 'flex',
@@ -117,12 +121,11 @@ export default function Navbar() {
                 gap: '8px',
                 border: '1px solid var(--line)',
                 borderRadius: '99px',
-                padding: '8px 16px',
-                marginLeft: '10px',
+                padding: '9px 18px',
                 color: 'var(--ink-soft)',
-                fontSize: '13px',
+                fontSize: '13.5px',
                 background: 'var(--surface)',
-                minWidth: '200px'
+                minWidth: '220px'
               }}
               className="nav-search-wrapper"
             >

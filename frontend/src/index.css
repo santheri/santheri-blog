@@ -1807,6 +1807,119 @@ a.btn-primary:hover {
   color: var(--leaf);
 }
 
+/* ==========================================================================
+   EDITORIAL NAVBAR & LINKS
+   ========================================================================== */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(250, 248, 244, 0.90);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+.nav .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+}
+
+.logo {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none !important;
+}
+
+.logo i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--blush);
+  display: grid;
+  place-items: center;
+}
+
+.logo i::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--clay);
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.desktop-nav-items {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.links a.l,
+.desktop-nav-items a.l {
+  padding: 8px 18px;
+  border-radius: 99px;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 500;
+  position: relative;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+  text-decoration: none !important;
+}
+
+.links a.l:hover,
+.desktop-nav-items a.l:hover {
+  background: var(--sage);
+  color: var(--ink) !important;
+}
+
+.links a.l.on,
+.desktop-nav-items a.l.on {
+  color: var(--ink) !important;
+  font-weight: 700;
+  background: var(--sage);
+}
+
+.search,
+.nav-search-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 9px 18px;
+  margin-left: 24px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  background: var(--surface);
+  min-width: 220px;
+  box-shadow: 0 1px 3px rgba(38, 54, 47, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search:focus-within,
+.nav-search-wrapper:focus-within {
+  border-color: var(--clay);
+  box-shadow: 0 0 0 3px rgba(176, 122, 100, 0.12);
+}
+
 /* BUTTONS & LINKS */
 .btn {
   display: inline-flex;
