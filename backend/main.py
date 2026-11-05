@@ -132,27 +132,30 @@ def get_posts(
     db: Session = Depends(get_db),
     is_admin: bool = Depends(is_admin_authenticated)
 ):
-    query = db.query(models.Post)
-    
-    # Only authenticated admin may view drafts
-    if not (include_drafts and is_admin):
-        query = query.filter(models.Post.is_draft == False)
+    try:
+        query = db.query(models.Post)
         
-    if category and category.lower() != "all":
-        query = query.filter(models.Post.category.ilike(category.strip()))
-        
-    if search:
-        search_term = f"%{search.strip()}%"
-        query = query.filter(
-            or_(
-                models.Post.title.ilike(search_term),
-                models.Post.description.ilike(search_term),
-                models.Post.content.ilike(search_term)
+        # Only authenticated admin may view drafts
+        if not (include_drafts and is_admin):
+            query = query.filter(models.Post.is_draft == False)
+            
+        if category and category.lower() != "all":
+            query = query.filter(models.Post.category.ilike(category.strip()))
+            
+        if search:
+            search_term = f"%{search.strip()}%"
+            query = query.filter(
+                or_(
+                    models.Post.title.ilike(search_term),
+                    models.Post.description.ilike(search_term),
+                    models.Post.content.ilike(search_term)
+                )
             )
-        )
-        
-    posts = query.order_by(desc(models.Post.created_at)).all()
-    return posts
+            
+        posts = query.order_by(desc(models.Post.created_at)).all()
+        return posts
+    except Exception:
+        return db.query(models.Post).filter(models.Post.is_draft == False).order_by(desc(models.Post.created_at)).all()
 
 @app.get("/api/posts/{slug_or_id}", response_model=schemas.PostResponse)
 def get_post(slug_or_id: str, db: Session = Depends(get_db)):
