@@ -44,6 +44,7 @@ def send_via_resend(api_key: str, to_email: str, subject: str, html_body: str, t
             "to": [to_email],
             "subject": subject,
             "html": html_body,
+            "reply_to": config["from_email"] if config["from_email"] else "bhatsantheri@gmail.com",
         }
         if text_body:
             payload["text"] = text_body
@@ -80,7 +81,8 @@ def send_via_brevo(api_key: str, to_email: str, subject: str, html_body: str, te
             "sender": {"name": config["from_name"], "email": config["from_email"]},
             "to": [{"email": to_email}],
             "subject": subject,
-            "htmlContent": html_body
+            "htmlContent": html_body,
+            "replyTo": {"email": config["from_email"], "name": config["from_name"]}
         }
         if text_body:
             payload["textContent"] = text_body
