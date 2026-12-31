@@ -23,8 +23,10 @@ export default function AboutPage() {
     async function loadAbout() {
       try {
         const data = await fetchAboutProfile();
-        if (data && data.headline) {
-          setProfile(data);
+        if (data) {
+          // Headline is pinned in code; the backend profile headline
+          // ('A little bit about me.') should not override it.
+          setProfile({ ...data, headline: "A developer's mind, a traveler's heart." });
         }
       } catch (err) {
         console.warn('Could not load dynamic about profile, using default:', err);
