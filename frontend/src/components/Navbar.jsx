@@ -111,14 +111,6 @@ export default function Navbar() {
               Window
             </Link>
 
-            <Link 
-              to="/muse-window" 
-              className={`l ${isWindowActive ? 'on' : ''}`}
-              style={{ padding: '12px 18px', fontSize: '16px', display: 'block' }}
-            >
-              Window
-            </Link>
-
             {isAdminLoggedIn && (
               <Link 
                 to="/admin" 
@@ -306,7 +298,15 @@ export default function Navbar() {
             >
               About
             </Link>
-            {isAdminLoggedIn && (
+                        <Link 
+              to="/muse-window" 
+              className={`l ${isWindowActive ? 'on' : ''}`}
+              style={{ padding: '12px 18px', fontSize: '16px', display: 'block' }}
+            >
+              Window
+            </Link>
+
+{isAdminLoggedIn && (
               <Link 
                 to="/admin" 
                 className={`l ${isAdminActive ? 'on' : ''}`}
