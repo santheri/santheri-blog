@@ -9,6 +9,8 @@ import ArticlePage from './pages/ArticlePage';
 import ProjectsPage from './pages/ProjectsPage';
 import AboutPage from './pages/AboutPage';
 import NotesPage from './pages/NotesPage';
+
+import MuseWindowPage from './pages/MuseWindowPage';
 import AdminPage from './pages/AdminPage';
 import NotFoundPage from './pages/NotFoundPage';
 
@@ -26,6 +28,8 @@ export default function App() {
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/notes" element={<NotesPage />} />
+
+            <Route path="/muse-window" element={<MuseWindowPage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
