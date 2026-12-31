@@ -53,6 +53,8 @@ export default function Navbar() {
   const isProjectsActive = location.pathname.startsWith('/projects');
   const isNotesActive = location.pathname.startsWith('/notes');
   const isAboutActive = location.pathname.startsWith('/about');
+
+  const isWindowActive = location.pathname.startsWith('/muse-window');
   const isAdminActive = location.pathname.startsWith('/admin');
 
   return (
@@ -98,6 +100,23 @@ export default function Navbar() {
               style={{ padding: '8px 16px', borderRadius: '99px' }}
             >
               About
+            </Link>
+
+            <Link 
+              to="/muse-window" 
+              className={`l ${isWindowActive ? 'on' : ''}`}
+              id="nav-window-link"
+              style={{ padding: '8px 16px', borderRadius: '99px' }}
+            >
+              Window
+            </Link>
+
+            <Link 
+              to="/muse-window" 
+              className={`l ${isWindowActive ? 'on' : ''}`}
+              style={{ padding: '12px 18px', fontSize: '16px', display: 'block' }}
+            >
+              Window
             </Link>
 
             {isAdminLoggedIn && (
